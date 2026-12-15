@@ -57,7 +57,7 @@ build the port.
 
 ```sh
 git -C /path/to/kernel_platform/common apply "$PWD/btusb-ub500.patch"
-./build-peripherals.sh /path/to/kernel_platform /path/to/stock_gki
+bash build-peripherals.sh /path/to/kernel_platform /path/to/stock_gki
 ```
 
 The wrapper creates a fresh output directory and checks the CRC, namespace
