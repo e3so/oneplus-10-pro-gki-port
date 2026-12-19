@@ -15,7 +15,7 @@ configuration and small source patch. The kernel source comes from OnePlusOSS.
 | USB SDR, Bluetooth and serial | Modules built and checked for versioned imports. External hardware testing is pending. |
 | ALFA AWUS036ACM | The MT7612U module and its dependencies built locally. Installation and hardware verification are pending. |
 | USB HID, USB host and mobile service | Device-level tests are pending. |
-| Peripheral fragment v2 | Every option verified against the pinned Kconfig. Module build and the ABI extension for the Wi-Fi, NFC and PPP groups are pending. |
+| Peripheral fragment v2 | Every option checked against the pinned Kconfig and the stock defconfig. Module build and a device test of the Wi-Fi drivers against the wireless modules on the firmware are pending. |
 | Clean rebuild using this published wrapper | Pending. The verified local build used the same source inputs and separate output directory. |
 
 ## Source inputs
@@ -72,23 +72,22 @@ because its dependencies are unmet. `check-kmi.py` accepts
 modules that export them, and fails on an added export that such a module
 already provides. The `abi_mt7612u` file retains the existing
 `usb_init_urb` export for the ordinary MT7612U USB driver. Building the
-separate MT7612U modules requires
-the matching stock wireless module symbol tables for this firmware. This
-repository currently documents their build status without shipping OEM
-module binaries or a ready-to-flash image.
+separate MT7612U modules requires the matching stock wireless module symbol
+tables for this firmware. This repository currently documents their build
+status without shipping OEM module binaries or a ready-to-flash image.
 
 `peripherals.fragment` also adds SocketCAN and NFC USB adapters, an IEEE
 802.15.4 dongle, USB Wi-Fi dongles with monitor mode (`ath9k_htc`,
 `carl9170`, MT76x0U, MT76x2U, `rtl8xxxu`), USB Ethernet adapters and LTE
-modem support missing from the stock config, CIFS, the gadget mass storage
-and RNDIS functions, USB/IP, an si470x radio and a virtual Bluetooth HCI.
-The stock GKI config already builds the CAN, NFC, 802.15.4, PPP and exFAT
-cores, WireGuard and the HID, UAC2 and UVC gadget functions. A module whose
-vmlinux imports are not retained by the stock KMI lists fails modpost
-naming the missing symbols; append them to an additional ABI list such as
-`abi_mt7612u` and rebuild. The Wi-Fi, NFC and PPP groups are expected to
-need this; the USB Ethernet, radio and USB/IP drivers link against the
-exports the stock lists already retain.
+modem support missing from the stock config, CIFS, USB/IP, an si470x radio
+and a virtual Bluetooth HCI. The stock GKI config already builds the CAN,
+NFC, 802.15.4, PPP and exFAT cores, WireGuard and the HID, UAC2, UVC, mass
+storage and RNDIS gadget functions. It leaves `CFG80211` and `MAC80211`
+off, so the fragment builds them as modules; the Wi-Fi drivers import their
+symbols, and the wireless modules already on the device must export
+matching CRCs. Modules built in this tree keep their vmlinux imports
+through `CONFIG_TRIM_UNUSED_KSYMS`, so they need no ABI list entry;
+`abi_mt7612u` covers modules built outside the tree.
 
 Keep private partition backups and device logs outside the repository.
 
